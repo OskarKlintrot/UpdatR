@@ -14,8 +14,8 @@ namespace UpdatR;
 
 public sealed partial class Updater(ILogger<Updater>? logger = null)
 {
-    private readonly ILogger _logger =
-        logger ?? new Microsoft.Extensions.Logging.Abstractions.NullLogger<Updater>();
+    private readonly ILogger _logger = logger
+        ?? new Microsoft.Extensions.Logging.Abstractions.NullLogger<Updater>();
 
     /// <summary>
     /// Upper bound on the number of concurrent NuGet metadata requests issued against a single
@@ -102,8 +102,9 @@ public sealed partial class Updater(ILogger<Updater>? logger = null)
         );
         var excludeFiles = UpdatRConfig.Merge(options.ExcludeFiles, updatRConfig?.ExcludeFiles);
         var alignWithTfm = UpdatRConfig.Merge(options.AlignWithTfm, updatRConfig?.AlignWithTfm);
-        var failOn =
-            options.FailOn ?? UpdatRConfig.ParseFailOn(updatRConfig?.FailOn) ?? FailOn.None;
+        var failOn = options.FailOn
+            ?? UpdatRConfig.ParseFailOn(updatRConfig?.FailOn)
+            ?? FailOn.None;
         var failOnIncomplete = options.FailOnIncomplete ?? updatRConfig?.FailOnIncomplete ?? false;
 
         // Both are validated, even if the options value wins, so an invalid .updatrrc is never
@@ -481,8 +482,7 @@ public sealed partial class Updater(ILogger<Updater>? logger = null)
                         continue;
                     }
 
-                    var minPublishAge =
-                        minPublishAgeOverride
+                    var minPublishAge = minPublishAgeOverride
                         ?? (
                             minPublishAgeExceptionsByDir[configDir].FindException(packageId)
                                 is not null

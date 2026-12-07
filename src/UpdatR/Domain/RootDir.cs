@@ -403,8 +403,7 @@ internal sealed class RootDir
         IReadOnlyList<string> FilePaths
     )> ReadSolutionAsync(FileInfo solution, CancellationToken cancellationToken)
     {
-        var serializer =
-            SolutionSerializers.GetSerializerByMoniker(solution.FullName)
+        var serializer = SolutionSerializers.GetSerializerByMoniker(solution.FullName)
             ?? throw new InvalidUpdateTargetException(
                 $"'{solution.FullName}' is not a recognized solution file."
             );

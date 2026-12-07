@@ -72,9 +72,8 @@ internal sealed class NuGetPackage
         {
             if (!_latestStable.TryGetValue(targetFramework, out var cached))
             {
-                _latestStable[targetFramework] = cached = Latest(
-                    targetFramework,
-                    x => !x.Version.IsPrerelease
+                _latestStable[targetFramework] = cached = Latest(targetFramework, x =>
+                    !x.Version.IsPrerelease
                 );
             }
 
@@ -98,9 +97,8 @@ internal sealed class NuGetPackage
         {
             if (!_latestPrerelease.TryGetValue(targetFramework, out var cached))
             {
-                _latestPrerelease[targetFramework] = cached = Latest(
-                    targetFramework,
-                    x => x.Version.IsPrerelease
+                _latestPrerelease[targetFramework] = cached = Latest(targetFramework, x =>
+                    x.Version.IsPrerelease
                 );
             }
 
