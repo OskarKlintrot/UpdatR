@@ -204,10 +204,10 @@ internal sealed partial class DotnetTools : PackageContainer
             // though updateTo isn't - fall back to the highest eligible version below the pin,
             // or don't update at all, rather than bypassing the cooldown.
             return package.PackageMetadatas.FirstOrDefault(x =>
-                    !x.BlockedByMinPublishAge
-                    && x.Version <= highestAllowedVersion
-                    && (highestAllowedVersion.IsPrerelease || !x.Version.IsPrerelease)
-                ) ?? updateTo with { Version = currentVersion };
+                !x.BlockedByMinPublishAge
+                && x.Version <= highestAllowedVersion
+                && (highestAllowedVersion.IsPrerelease || !x.Version.IsPrerelease)
+            ) ?? updateTo with { Version = currentVersion };
         }
 
         return updateTo;

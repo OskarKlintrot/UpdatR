@@ -45,17 +45,11 @@ internal static class SearchPattern
     /// <see cref="RegexParseException"/>.
     /// </summary>
     public static Regex ConvertToRegex(string matchAgainst) =>
-        s_regexCache.GetOrAdd(
-            matchAgainst,
-            static pattern =>
-            {
-                var regexPattern =
-                    "^" + string.Join(".*", pattern.Split('*').Select(Regex.Escape)) + "$";
+        s_regexCache.GetOrAdd(matchAgainst, static pattern =>
+        {
+            var regexPattern =
+                "^" + string.Join(".*", pattern.Split('*').Select(Regex.Escape)) + "$";
 
-                return new Regex(
-                    regexPattern,
-                    RegexOptions.IgnoreCase | RegexOptions.CultureInvariant
-                );
-            }
-        );
+            return new Regex(regexPattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        });
 }

@@ -38,8 +38,7 @@ internal sealed partial class PropsFile : PackageContainer
         _path = path;
         _doc = doc;
         TargetFrameworks = tfms.Count > 0 ? tfms : [NuGetFramework.AnyFramework];
-        _candidateTfmsByKey =
-            candidateTfmsByKey
+        _candidateTfmsByKey = candidateTfmsByKey
             ?? new Dictionary<string, IReadOnlyCollection<NuGetFramework>>(StringComparer.Ordinal);
     }
 
