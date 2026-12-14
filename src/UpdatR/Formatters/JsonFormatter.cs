@@ -13,7 +13,7 @@ public static class JsonFormatter
     /// Version of the JSON shape produced by <see cref="Generate"/>. Bumped whenever the output
     /// changes in a way that could break a consumer, so CI scripts can detect it.
     /// </summary>
-    public const int SchemaVersion = 1;
+    public const int SchemaVersion = 2;
 
     private static readonly JsonSerializerOptions Options = new()
     {
