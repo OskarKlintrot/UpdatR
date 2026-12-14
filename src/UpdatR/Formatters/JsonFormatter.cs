@@ -10,10 +10,11 @@ namespace UpdatR.Formatters;
 public static class JsonFormatter
 {
     /// <summary>
-    /// Version of the JSON shape produced by <see cref="Generate"/>. Bumped whenever the output
-    /// changes in a way that could break a consumer, so CI scripts can detect it.
+    /// Version of the JSON shape produced by <see cref="Generate"/>. Bumped for backward-incompatible
+    /// changes, such as removing or renaming fields or changing their meaning. Additive fields do not
+    /// change the version; consumers should ignore fields they do not recognize.
     /// </summary>
-    public const int SchemaVersion = 2;
+    public const int SchemaVersion = 1;
 
     private static readonly JsonSerializerOptions Options = new()
     {

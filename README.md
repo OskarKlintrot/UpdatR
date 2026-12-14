@@ -222,7 +222,7 @@ If you'd rather consume the result programmatically, give `--output-path` a `.js
 > update --output-path path/to/output.json
 ```
 
-The JSON uses camelCase property names and carries a `schemaVersion` field so scripts can detect format changes.
+The JSON uses camelCase property names and carries a `schemaVersion` field for backward-incompatible format changes. Adding fields does not change the version, so consumers should ignore fields they do not recognize.
 
 Give `--output-path` a `.html` file instead to get a standalone HTML page - the same rendering used by `--browser`:
 

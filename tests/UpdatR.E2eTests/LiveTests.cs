@@ -158,7 +158,7 @@ public sealed class LiveTests : IDisposable
         // lines, no ANSI color codes, no plain-text summary banner.
         using var document = JsonDocument.Parse(stdOutput);
 
-        Assert.Equal(2, document.RootElement.GetProperty("schemaVersion").GetInt32());
+        Assert.Equal(1, document.RootElement.GetProperty("schemaVersion").GetInt32());
         Assert.True(document.RootElement.TryGetProperty("updatedPackagesCount", out _));
 
         // Logging is only enabled by --verbosity Information, so finding a log line on stderr

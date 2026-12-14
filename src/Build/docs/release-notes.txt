@@ -1,2 +1,2 @@
-﻿- breaking: JSON output (`schemaVersion`) is now 2 to identify the new `outcomes` fields on deprecated and vulnerable packages.
+﻿- JSON output includes per-project outcomes for deprecated and vulnerable packages.
 - bug: Packages that were not updated are no longer listed twice for the same project.
