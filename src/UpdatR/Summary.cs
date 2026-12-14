@@ -259,9 +259,7 @@ public sealed class Summary(
                                     y.Outcome.UpdatedTo,
                                     y.Outcome.Status
                                 ))
-                                .DistinctBy(y =>
-                                    (y.Project, y.Installed, y.UpdatedTo, y.Status)
-                                )
+                                .DistinctBy(y => (y.Project, y.Installed, y.UpdatedTo, y.Status))
                                 .OrderBy(y => y.Project, StringComparer.Ordinal),
                         ]
             );
