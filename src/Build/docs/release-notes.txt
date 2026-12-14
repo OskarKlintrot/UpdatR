@@ -1,0 +1,2 @@
+﻿- Vulnerable and deprecated packages now show, per project, the installed version, the version it was updated to and whether the update fixes the problem (`FindingStatus`, `DeprecatedPackage.Outcomes`, `VulnerablePackage.Outcomes` and `outcomes` in JSON).
+- Packages that were not updated are no longer listed twice for the same project.
