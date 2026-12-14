@@ -249,13 +249,11 @@ public sealed class MsBuildProjectInspectorTests : IDisposable
         AssertSource(sources, "Sub.Package", "2.0.0", subProps);
         AssertSource(sources, "Proj.Package", "3.0.0", csproj);
 
-        Assert.Contains(
-            imports,
-            i => string.Equals(i, rootProps, StringComparison.OrdinalIgnoreCase)
+        Assert.Contains(imports, i =>
+            string.Equals(i, rootProps, StringComparison.OrdinalIgnoreCase)
         );
-        Assert.Contains(
-            imports,
-            i => string.Equals(i, subProps, StringComparison.OrdinalIgnoreCase)
+        Assert.Contains(imports, i =>
+            string.Equals(i, subProps, StringComparison.OrdinalIgnoreCase)
         );
     }
 
@@ -307,9 +305,8 @@ public sealed class MsBuildProjectInspectorTests : IDisposable
         Assert.Equal("13.0.3", packageVersion.Version);
         Assert.Equal(directoryPackagesProps, packageVersion.SourceFile, ignoreCase: true);
 
-        Assert.Contains(
-            imports,
-            i => string.Equals(i, directoryPackagesProps, StringComparison.OrdinalIgnoreCase)
+        Assert.Contains(imports, i =>
+            string.Equals(i, directoryPackagesProps, StringComparison.OrdinalIgnoreCase)
         );
     }
 
@@ -340,9 +337,8 @@ public sealed class MsBuildProjectInspectorTests : IDisposable
         var imports = MsBuildProjectInspector.GetImportedFiles(csproj);
 
         // Assert
-        Assert.Contains(
-            imports,
-            i => string.Equals(i, directoryBuildProps, StringComparison.OrdinalIgnoreCase)
+        Assert.Contains(imports, i =>
+            string.Equals(i, directoryBuildProps, StringComparison.OrdinalIgnoreCase)
         );
     }
 

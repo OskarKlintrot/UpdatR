@@ -34,6 +34,13 @@
             "Foo/Foo.csproj"
           ]
         }
+      ],
+      "outcomes": [
+        {
+          "project": "Foo/Foo.csproj",
+          "installed": "1.2.3",
+          "status": "notUpdated"
+        }
       ]
     }
   ],
@@ -52,6 +59,14 @@
           "projects": [
             "Foo/Foo.csproj"
           ]
+        }
+      ],
+      "outcomes": [
+        {
+          "project": "Foo/Foo.csproj",
+          "installed": "1.2.3",
+          "updatedTo": "1.2.4",
+          "status": "fixedByUpdate"
         }
       ]
     }

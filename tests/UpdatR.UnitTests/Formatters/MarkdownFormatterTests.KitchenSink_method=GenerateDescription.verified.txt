@@ -4,16 +4,31 @@
 
 ## Vulnerable packages
 
-### Vulnerable.Package
-Version 1.2.3 with severity 1: https://google.com/
+1 fixed by update.
 
-#### Used in:
-- Foo/Foo.csproj
+### Vulnerable.Package
+
+| Project | Installed | Updated to | Status |
+|:--------|:----------|:-----------|:-------|
+| Foo/Foo.csproj | 1.2.3 | 1.2.4 | ✅ Fixed by update |
+
+Advisories:
+
+- 1.2.3, severity 1: https://google.com/
 
 
 ## Deprecated packages
 
+1 not updated.
+
 ### Deprecated.Package
+
+| Project | Installed | Updated to | Status |
+|:--------|:----------|:-----------|:-------|
+| Foo/Foo.csproj | 1.2.3 | - | ❌ Not updated |
+
+#### 1.2.3
+
 > Old and deprecated package.
 
 Reason(s): Other
@@ -21,12 +36,6 @@ Reason(s): Other
 Alternate Package: Not.Deprecated
 
 Version range: (, )
-
-Package used in:
-
-| Project | Version |
-|:--------|:--------|
-| Foo/Foo.csproj | 1.2.3 |
 
 
 ## Updated packages

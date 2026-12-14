@@ -365,6 +365,112 @@ public class MarkdownFormatterTests
 
     [Theory]
     [MemberData(nameof(GetMethods))]
+    public Task FindingOutcomes(string method)
+    {
+        // Arrange
+        var methodInfo = typeof(MarkdownFormatter).GetMethod(
+            method,
+            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public
+        )!;
+        var root = Path.GetTempPath();
+        var advisory = new PackageVulnerabilityMetadata(new Uri("https://google.com"), 2);
+
+        var foo = new ProjectBuilder(root)
+            .WithVulnerablePackage("Acme.Http.Client", "1.0.0", advisory)
+            .WithVulnerablePackage("Acme.Http.Client", "2.0.0", advisory)
+            .WithVulnerabilityOutcome(
+                "Acme.Http.Client",
+                "1.0.0",
+                "2.0.0",
+                FindingStatus.NotFixedByUpdate
+            )
+            .WithVulnerablePackage("Acme.Serialization", "1.0.0", advisory)
+            .WithVulnerabilityOutcome(
+                "Acme.Serialization",
+                "1.0.0",
+                "1.1.0",
+                FindingStatus.FixedByUpdate
+            )
+            .WithVulnerablePackage("Acme.Compression", "2.0.0", advisory)
+            .WithVulnerabilityOutcome(
+                "Acme.Compression",
+                "1.0.0",
+                "2.0.0",
+                FindingStatus.IntroducedByUpdate
+            )
+            .WithDeprecatedPackage("Acme.Messaging", "2.0.0", "Deprecated.")
+            .WithDeprecationOutcome(
+                "Acme.Messaging",
+                "1.0.0",
+                "2.0.0",
+                FindingStatus.IntroducedByUpdate
+            )
+            .Build();
+
+        var bar = new ProjectBuilder(root, Path.Combine("Bar", "Bar.csproj"))
+            .WithVulnerablePackage("Acme.Http.Client", "1.0.0", advisory)
+            .WithVulnerabilityOutcome("Acme.Http.Client", "1.0.0", null, FindingStatus.NotUpdated)
+            .WithDeprecatedPackage("Acme.Messaging", "1.5.0", "Deprecated.")
+            .WithDeprecatedPackage("Acme.Messaging", "2.0.0", "Deprecated.")
+            .WithDeprecationOutcome(
+                "Acme.Messaging",
+                "1.5.0",
+                "2.0.0",
+                FindingStatus.NotFixedByUpdate
+            )
+            .Build();
+
+        var summary = Summary.Create(
+            new ResultBuilder(root).WithProject(foo).WithProject(bar).Build()
+        );
+
+        // Act
+        var md = methodInfo.Invoke(null, [summary]);
+
+        // Assert
+        return Verify(md).UseParameters(method);
+    }
+
+    [Fact]
+    public void SummaryDeduplicatesIdenticalOutcomesForSameProjectAndReference()
+    {
+        // Arrange
+        var root = Path.GetTempPath();
+        var advisory = new PackageVulnerabilityMetadata(new Uri("https://google.com"), 2);
+        var project = new ProjectBuilder(root)
+            .WithVulnerablePackage("Acme.Http.Client", "1.0.0", advisory)
+            .WithVulnerabilityOutcome(
+                "Acme.Http.Client",
+                "1.0.0",
+                "2.0.0",
+                FindingStatus.FixedByUpdate
+            )
+            .WithVulnerabilityOutcome(
+                "Acme.Http.Client",
+                "1.0.0",
+                "2.0.0",
+                FindingStatus.FixedByUpdate
+            )
+            .WithVulnerabilityOutcome(
+                "Acme.Http.Client",
+                "1.1.0",
+                "2.0.0",
+                FindingStatus.FixedByUpdate
+            )
+            .Build();
+
+        // Act
+        var summary = Summary.Create(new ResultBuilder(root).WithProject(project).Build());
+
+        // Assert
+        var outcomes = Assert.Single(summary.VulnerablePackages).Outcomes.ToArray();
+        Assert.Equal(2, outcomes.Length);
+        Assert.Contains(outcomes, outcome => outcome.Installed == NuGetVersion.Parse("1.0.0"));
+        Assert.Contains(outcomes, outcome => outcome.Installed == NuGetVersion.Parse("1.1.0"));
+    }
+
+    [Theory]
+    [MemberData(nameof(GetMethods))]
     public Task KitchenSink(string method)
     {
         // Arrange
@@ -382,6 +488,13 @@ public class MarkdownFormatterTests
                 "Vulnerable.Package",
                 "1.2.3",
                 new PackageVulnerabilityMetadata(new Uri("https://google.com"), 1)
+            )
+            .WithDeprecationOutcome("Deprecated.Package", "1.2.3", null, FindingStatus.NotUpdated)
+            .WithVulnerabilityOutcome(
+                "Vulnerable.Package",
+                "1.2.3",
+                "1.2.4",
+                FindingStatus.FixedByUpdate
             )
             .WithSkippedUpdatePackage(
                 "Skipped.Package",
@@ -514,6 +627,43 @@ internal sealed class ProjectBuilder
 
         return this;
     }
+
+    public ProjectBuilder WithDeprecationOutcome(
+        string packageId,
+        string installed,
+        string? updatedTo,
+        FindingStatus status
+    )
+    {
+        _project.AddDeprecationOutcome(CreateOutcome(packageId, installed, updatedTo, status));
+
+        return this;
+    }
+
+    public ProjectBuilder WithVulnerabilityOutcome(
+        string packageId,
+        string installed,
+        string? updatedTo,
+        FindingStatus status
+    )
+    {
+        _project.AddVulnerabilityOutcome(CreateOutcome(packageId, installed, updatedTo, status));
+
+        return this;
+    }
+
+    private static PackageFindingOutcome CreateOutcome(
+        string packageId,
+        string installed,
+        string? updatedTo,
+        FindingStatus status
+    ) =>
+        new(
+            packageId,
+            NuGetVersion.Parse(installed),
+            updatedTo is null ? null : NuGetVersion.Parse(updatedTo),
+            status
+        );
 
     public ProjectWithPackages Build() => _project;
 }

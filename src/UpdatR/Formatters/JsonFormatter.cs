@@ -10,8 +10,9 @@ namespace UpdatR.Formatters;
 public static class JsonFormatter
 {
     /// <summary>
-    /// Version of the JSON shape produced by <see cref="Generate"/>. Bumped whenever the output
-    /// changes in a way that could break a consumer, so CI scripts can detect it.
+    /// Version of the JSON shape produced by <see cref="Generate"/>. Bumped for backward-incompatible
+    /// changes, such as removing or renaming fields or changing their meaning. Additive fields do not
+    /// change the version; consumers should ignore fields they do not recognize.
     /// </summary>
     public const int SchemaVersion = 1;
 
@@ -56,7 +57,8 @@ public static class JsonFormatter
                                 : null,
                             version.Projects.ToArray()
                         ))
-                        .ToArray()
+                        .ToArray(),
+                    Outcomes(package.Outcomes)
                 ))
                 .ToArray(),
             VulnerablePackages: summary
@@ -75,7 +77,8 @@ public static class JsonFormatter
                                 .ToArray(),
                             version.Projects.ToArray()
                         ))
-                        .ToArray()
+                        .ToArray(),
+                    Outcomes(package.Outcomes)
                 ))
                 .ToArray(),
             LicenseMismatchPackages: summary
@@ -129,6 +132,16 @@ public static class JsonFormatter
         return JsonSerializer.Serialize(dto, Options);
     }
 
+    private static JsonFindingOutcome[] Outcomes(IEnumerable<FindingOutcome> outcomes) =>
+        outcomes
+            .Select(outcome => new JsonFindingOutcome(
+                outcome.Project,
+                outcome.Installed.ToString(),
+                outcome.UpdatedTo?.ToString(),
+                outcome.Status
+            ))
+            .ToArray();
+
     private sealed record JsonSummary(
         int SchemaVersion,
         bool ShouldFail,
@@ -154,7 +167,15 @@ public static class JsonFormatter
 
     private sealed record JsonDeprecatedPackage(
         string PackageId,
-        IReadOnlyList<JsonDeprecatedPackageVersion> Versions
+        IReadOnlyList<JsonDeprecatedPackageVersion> Versions,
+        IReadOnlyList<JsonFindingOutcome> Outcomes
+    );
+
+    private sealed record JsonFindingOutcome(
+        string Project,
+        string Installed,
+        string? UpdatedTo,
+        FindingStatus Status
     );
 
     private sealed record JsonDeprecatedPackageVersion(
@@ -169,7 +190,8 @@ public static class JsonFormatter
 
     private sealed record JsonVulnerablePackage(
         string PackageId,
-        IReadOnlyList<JsonVulnerablePackageVersion> Versions
+        IReadOnlyList<JsonVulnerablePackageVersion> Versions,
+        IReadOnlyList<JsonFindingOutcome> Outcomes
     );
 
     private sealed record JsonVulnerablePackageVersion(

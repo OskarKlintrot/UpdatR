@@ -506,9 +506,8 @@ public class MinPublishAgeTests
         );
 
         // Assert
-        var updatedPackage = Assert.Single(
-            summary.UpdatedPackages,
-            x => x.PackageId == "dotnet-ef"
+        var updatedPackage = Assert.Single(summary.UpdatedPackages, x =>
+            x.PackageId == "dotnet-ef"
         );
         var updated = Assert.Single(updatedPackage.Updates);
 

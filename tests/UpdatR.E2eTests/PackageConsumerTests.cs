@@ -96,9 +96,8 @@ public sealed class PackageConsumerTests : IDisposable
             Console.WriteLine("Package lib/ entries: " + string.Join(", ", libEntries));
 
             Assert.Contains(libEntries, e => e.EndsWith("UpdatR.dll", StringComparison.Ordinal));
-            Assert.Contains(
-                libEntries,
-                e => e.EndsWith("Microsoft.Build.Locator.dll", StringComparison.Ordinal)
+            Assert.Contains(libEntries, e =>
+                e.EndsWith("Microsoft.Build.Locator.dll", StringComparison.Ordinal)
             );
         }
 

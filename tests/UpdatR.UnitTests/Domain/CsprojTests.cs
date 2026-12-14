@@ -26,41 +26,41 @@ public class CsprojTests : IDisposable
     [Theory]
     [InlineData(
         """
-            <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-              <PropertyGroup>
-                <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
-              </PropertyGroup>
-              <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-            </Project>
-            """
+        <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+          <PropertyGroup>
+            <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+          </PropertyGroup>
+          <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+        </Project>
+        """
     )]
     [InlineData(
         """
-            <Project>
-              <PropertyGroup>
-                <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-              </PropertyGroup>
-              <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-            </Project>
-            """
+        <Project>
+          <PropertyGroup>
+            <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+          </PropertyGroup>
+          <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+        </Project>
+        """
     )]
     [InlineData(
         """
-            <Project Sdk="Microsoft.NET.Sdk">
-              <PropertyGroup>
-                <TargetFramework>net48</TargetFramework>
-              </PropertyGroup>
-            </Project>
-            """
+        <Project Sdk="Microsoft.NET.Sdk">
+          <PropertyGroup>
+            <TargetFramework>net48</TargetFramework>
+          </PropertyGroup>
+        </Project>
+        """
     )]
     [InlineData(
         """
-            <Project Sdk="Microsoft.NET.Sdk">
-              <PropertyGroup>
-                <TargetFrameworks>net10.0;net472</TargetFrameworks>
-              </PropertyGroup>
-            </Project>
-            """
+        <Project Sdk="Microsoft.NET.Sdk">
+          <PropertyGroup>
+            <TargetFrameworks>net10.0;net472</TargetFrameworks>
+          </PropertyGroup>
+        </Project>
+        """
     )]
     public async Task CreateAsyncRejectsEvaluatedNetFrameworkProject(string projectXml)
     {
@@ -87,52 +87,52 @@ public class CsprojTests : IDisposable
     [Theory]
     [InlineData(
         """
-            <Project Sdk="Microsoft.NET.Sdk">
-              <PropertyGroup Condition="'false' == 'true'">
-                <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-                <TargetFramework>net48</TargetFramework>
-              </PropertyGroup>
-              <PropertyGroup>
-                <TargetFramework>net10.0</TargetFramework>
-              </PropertyGroup>
-            </Project>
-            """
+        <Project Sdk="Microsoft.NET.Sdk">
+          <PropertyGroup Condition="'false' == 'true'">
+            <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+            <TargetFramework>net48</TargetFramework>
+          </PropertyGroup>
+          <PropertyGroup>
+            <TargetFramework>net10.0</TargetFramework>
+          </PropertyGroup>
+        </Project>
+        """
     )]
     [InlineData(
         """
-            <Project Sdk="Microsoft.NET.Sdk">
-              <PropertyGroup>
-                <TargetFramework>net10.0</TargetFramework>
-              </PropertyGroup>
-              <Target Name="Unused">
-                <PropertyGroup>
-                  <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-                </PropertyGroup>
-              </Target>
-            </Project>
-            """
+        <Project Sdk="Microsoft.NET.Sdk">
+          <PropertyGroup>
+            <TargetFramework>net10.0</TargetFramework>
+          </PropertyGroup>
+          <Target Name="Unused">
+            <PropertyGroup>
+              <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+            </PropertyGroup>
+          </Target>
+        </Project>
+        """
     )]
     [InlineData(
         """
-            <Project Sdk="Microsoft.NET.Sdk">
-              <PropertyGroup>
-                <TargetFramework>net48</TargetFramework>
-                <TargetFramework>net10.0</TargetFramework>
-              </PropertyGroup>
-            </Project>
-            """
+        <Project Sdk="Microsoft.NET.Sdk">
+          <PropertyGroup>
+            <TargetFramework>net48</TargetFramework>
+            <TargetFramework>net10.0</TargetFramework>
+          </PropertyGroup>
+        </Project>
+        """
     )]
     [InlineData(
         """
-            <Project Sdk="Microsoft.NET.Sdk">
-              <PropertyGroup Condition="'false' == 'true'">
-                <TargetFrameworks>net48;net10.0</TargetFrameworks>
-              </PropertyGroup>
-              <PropertyGroup>
-                <TargetFramework>net10.0</TargetFramework>
-              </PropertyGroup>
-            </Project>
-            """
+        <Project Sdk="Microsoft.NET.Sdk">
+          <PropertyGroup Condition="'false' == 'true'">
+            <TargetFrameworks>net48;net10.0</TargetFrameworks>
+          </PropertyGroup>
+          <PropertyGroup>
+            <TargetFramework>net10.0</TargetFramework>
+          </PropertyGroup>
+        </Project>
+        """
     )]
     public void CreateIgnoresInactiveAndOverriddenFrameworkProperties(string projectXml)
     {
@@ -831,20 +831,16 @@ public class CsprojTests : IDisposable
         // the net8.0 branch, evaluated independently, reaches the actual latest, 2.5.0.
         Assert.Equal(2, result!.UpdatedPackages.Count());
 
-        Assert.Contains(
-            result.UpdatedPackages,
-            x =>
-                x.PackageId == "Some.Package"
-                && x.From == NuGetVersion.Parse("1.0.0")
-                && x.To == NuGetVersion.Parse("1.5.0")
+        Assert.Contains(result.UpdatedPackages, x =>
+            x.PackageId == "Some.Package"
+            && x.From == NuGetVersion.Parse("1.0.0")
+            && x.To == NuGetVersion.Parse("1.5.0")
         );
 
-        Assert.Contains(
-            result.UpdatedPackages,
-            x =>
-                x.PackageId == "Some.Package"
-                && x.From == NuGetVersion.Parse("2.0.0")
-                && x.To == NuGetVersion.Parse("2.5.0")
+        Assert.Contains(result.UpdatedPackages, x =>
+            x.PackageId == "Some.Package"
+            && x.From == NuGetVersion.Parse("2.0.0")
+            && x.To == NuGetVersion.Parse("2.5.0")
         );
 
         var content = File.ReadAllText(_csprojPath);
@@ -916,12 +912,10 @@ public class CsprojTests : IDisposable
         Assert.NotNull(result);
         Assert.Single(result.UpdatedPackages);
 
-        Assert.Contains(
-            result.UpdatedPackages,
-            x =>
-                x.PackageId == "Some.Package"
-                && x.From == NuGetVersion.Parse("1.0.0")
-                && x.To == NuGetVersion.Parse("2.0.0")
+        Assert.Contains(result.UpdatedPackages, x =>
+            x.PackageId == "Some.Package"
+            && x.From == NuGetVersion.Parse("1.0.0")
+            && x.To == NuGetVersion.Parse("2.0.0")
         );
 
         Assert.Contains("""Version="2.0.0" """.Trim(), File.ReadAllText(_csprojPath));
@@ -1005,20 +999,16 @@ public class CsprojTests : IDisposable
         // at major 8 (=> 8.1.0), neither reaching the overall latest, 9.0.0.
         Assert.Equal(2, result!.UpdatedPackages.Count());
 
-        Assert.Contains(
-            result.UpdatedPackages,
-            x =>
-                x.PackageId == "Runtime.Aligned.Package"
-                && x.From == NuGetVersion.Parse("6.0.0")
-                && x.To == NuGetVersion.Parse("6.1.0")
+        Assert.Contains(result.UpdatedPackages, x =>
+            x.PackageId == "Runtime.Aligned.Package"
+            && x.From == NuGetVersion.Parse("6.0.0")
+            && x.To == NuGetVersion.Parse("6.1.0")
         );
 
-        Assert.Contains(
-            result.UpdatedPackages,
-            x =>
-                x.PackageId == "Runtime.Aligned.Package"
-                && x.From == NuGetVersion.Parse("8.0.0")
-                && x.To == NuGetVersion.Parse("8.1.0")
+        Assert.Contains(result.UpdatedPackages, x =>
+            x.PackageId == "Runtime.Aligned.Package"
+            && x.From == NuGetVersion.Parse("8.0.0")
+            && x.To == NuGetVersion.Parse("8.1.0")
         );
 
         var content = File.ReadAllText(_csprojPath);
@@ -1142,7 +1132,118 @@ public class CsprojTests : IDisposable
 
         Assert.Equal("Some.Package", deprecated.PackageId);
         Assert.Equal(NuGetVersion.Parse("1.5.0"), deprecated.Version);
+
+        var outcome = Assert.Single(result.DeprecationOutcomes);
+
+        Assert.Equal(FindingStatus.NotUpdated, outcome.Status);
+        Assert.Equal(NuGetVersion.Parse("1.5.0"), outcome.Installed);
+        Assert.Null(outcome.UpdatedTo);
         Assert.Contains("""Version="1.*" """.Trim(), File.ReadAllText(_csprojPath));
+    }
+
+    [Theory]
+    [InlineData(false, true, true, false, FindingStatus.FixedByUpdate)]
+    [InlineData(false, true, true, true, FindingStatus.NotFixedByUpdate)]
+    [InlineData(false, true, false, false, FindingStatus.NotUpdated)]
+    [InlineData(false, false, true, true, FindingStatus.IntroducedByUpdate)]
+    [InlineData(false, false, true, false, null)]
+    [InlineData(true, true, true, false, FindingStatus.FixedByUpdate)]
+    [InlineData(true, true, true, true, FindingStatus.NotFixedByUpdate)]
+    [InlineData(true, true, false, false, FindingStatus.NotUpdated)]
+    [InlineData(true, false, true, true, FindingStatus.IntroducedByUpdate)]
+    [InlineData(true, false, true, false, null)]
+    public async Task UpdatePackagesReportsFindingStatus(
+        bool vulnerable,
+        bool installedFlagged,
+        bool newerExists,
+        bool newerFlagged,
+        FindingStatus? expected
+    )
+    {
+        // Arrange
+        File.WriteAllText(
+            _csprojPath,
+            """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <TargetFramework>net10.0</TargetFramework>
+              </PropertyGroup>
+              <ItemGroup>
+                <PackageReference Include="Some.Package" Version="1.0.0" />
+              </ItemGroup>
+            </Project>
+            """
+        );
+
+        var csproj = Csproj.Create(_csprojPath);
+
+        UpdatR.Internals.PackageMetadata CreateMetadata(string version, bool flagged) =>
+            new(
+                NuGetVersion.Parse(version),
+                [NuGetFramework.Parse("net10.0")],
+                flagged && !vulnerable
+                    ? new PackageDeprecationMetadata("deprecated", ["Legacy"], null)
+                    : null,
+                flagged && vulnerable
+                    ? [new PackageVulnerabilityMetadata(new Uri("https://example.com/adv"), 2)]
+                    : null
+            );
+
+        List<UpdatR.Internals.PackageMetadata> metadatas =
+        [
+            CreateMetadata("1.0.0", installedFlagged),
+        ];
+
+        if (newerExists)
+        {
+            metadatas.Add(CreateMetadata("2.0.0", newerFlagged));
+        }
+
+        // Act
+        var result = await csproj.UpdatePackagesAsync(
+            new Dictionary<string, NuGetPackage?>
+            {
+                ["Some.Package"] = new NuGetPackage("Some.Package", metadatas),
+            },
+            dryRun: true,
+            usePrerelease: false,
+            logger: new FakeLogger()
+        );
+
+        // Assert
+        var outcomes = vulnerable
+            ? result?.VulnerabilityOutcomes ?? []
+            : result?.DeprecationOutcomes ?? [];
+        var otherOutcomes = vulnerable
+            ? result?.DeprecationOutcomes ?? []
+            : result?.VulnerabilityOutcomes ?? [];
+
+        Assert.Empty(otherOutcomes);
+
+        if (expected is null)
+        {
+            Assert.Empty(outcomes);
+            return;
+        }
+
+        var outcome = Assert.Single(outcomes);
+
+        Assert.Equal("Some.Package", outcome.PackageId);
+        Assert.Equal(expected, outcome.Status);
+        Assert.Equal(NuGetVersion.Parse("1.0.0"), outcome.Installed);
+        Assert.Equal(newerExists ? NuGetVersion.Parse("2.0.0") : null, outcome.UpdatedTo);
+
+        // Each flagged version is listed once, even when it isn't updated.
+        var flaggedVersions = vulnerable
+            ? result!.VulnerablePackages.Select(x => x.Version)
+            : result!.DeprecatedPackages.Select(x => x.Version);
+
+        Assert.Equal(
+            new[] { (installedFlagged, "1.0.0"), (newerExists && newerFlagged, "2.0.0") }
+                .Where(x => x.Item1)
+                .Select(x => NuGetVersion.Parse(x.Item2)),
+            flaggedVersions
+        );
     }
 
     [Fact]

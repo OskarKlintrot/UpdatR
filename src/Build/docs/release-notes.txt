@@ -1,0 +1,4 @@
+﻿- Markdown, HTML, and plain-text reports show the installed version and any update target per affected project. They distinguish findings fixed, left unresolved, or introduced by an update from findings on packages that were not updated.
+- JSON output adds `outcomes` to `deprecatedPackages` and `vulnerablePackages` without changing `schemaVersion` (still `1`).
+- The SDK exposes these per-project results as `FindingOutcome` entries in `DeprecatedPackage.Outcomes` and `VulnerablePackage.Outcomes`.
+- bug: Removed duplicate project entries for the same vulnerable or deprecated package version.

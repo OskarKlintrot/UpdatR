@@ -53,6 +53,7 @@ public static class MarkdownFormatter
         {
             sb.AppendLine("## Vulnerable packages");
             sb.AppendLine();
+            OutcomeCounts(sb, summary.VulnerablePackages.SelectMany(x => x.Outcomes), true);
             VulnerablePackages(sb, summary.VulnerablePackages);
             sb.AppendLine();
         }
@@ -61,6 +62,7 @@ public static class MarkdownFormatter
         {
             sb.AppendLine("## Deprecated packages");
             sb.AppendLine();
+            OutcomeCounts(sb, summary.DeprecatedPackages.SelectMany(x => x.Outcomes), false);
             DeprecatedPackages(sb, summary.DeprecatedPackages);
             sb.AppendLine();
         }
@@ -202,14 +204,105 @@ public static class MarkdownFormatter
         }
     }
 
+    private static void OutcomeCounts(
+        StringBuilder sb,
+        IEnumerable<FindingOutcome> outcomes,
+        bool vulnerable
+    )
+    {
+        if (FindingStatusText.Counts(outcomes, vulnerable) is { } counts)
+        {
+            sb.AppendLine(counts).AppendLine();
+        }
+    }
+
+    private static void Outcomes(
+        StringBuilder sb,
+        IEnumerable<FindingOutcome> outcomes,
+        bool vulnerable
+    )
+    {
+        sb.AppendLine("| Project | Installed | Updated to | Status |");
+        sb.AppendLine("|:--------|:----------|:-----------|:-------|");
+
+        foreach (var (project, installed, updatedTo, status) in outcomes)
+        {
+            sb.AppendFormat(
+                    CultureInfo.InvariantCulture,
+                    "| {0} | {1} | {2} | {3} {4} |",
+                    project,
+                    installed,
+                    updatedTo?.ToString() ?? "-",
+                    FindingStatusText.Emoji(status),
+                    FindingStatusText.Label(status, vulnerable)
+                )
+                .AppendLine();
+        }
+
+        sb.AppendLine();
+    }
+
+    private static void DeprecationMetadata(StringBuilder sb, PackageDeprecationMetadata metadata)
+    {
+        if (metadata.Message is not null)
+        {
+            sb.AppendJoin(Environment.NewLine, metadata.Message.Split("\n").Select(x => $"> {x}"))
+                .AppendLine()
+                .AppendLine();
+        }
+
+        sb.AppendFormat(
+                CultureInfo.InvariantCulture,
+                "Reason(s): {0}",
+                string.Join(", ", metadata.Reasons)
+            )
+            .AppendLine()
+            .AppendLine();
+
+        if (metadata.AlternatePackage is not null)
+        {
+            sb.AppendFormat(
+                    CultureInfo.InvariantCulture,
+                    "Alternate Package: {0}",
+                    metadata.AlternatePackage.PackageId
+                )
+                .AppendLine()
+                .AppendLine();
+
+            sb.AppendFormat(
+                    CultureInfo.InvariantCulture,
+                    "Version range: {0}",
+                    metadata.AlternatePackage.Range
+                )
+                .AppendLine()
+                .AppendLine();
+        }
+    }
+
     private static void DeprecatedPackages(
         StringBuilder sb,
         IEnumerable<DeprecatedPackage> deprecatedPackages
     )
     {
-        foreach (var (packageId, versions) in deprecatedPackages)
+        foreach (var package in deprecatedPackages)
         {
+            var (packageId, versions) = package;
+
             sb.Append("### ").AppendLine(packageId);
+
+            if (package.Outcomes.Any())
+            {
+                sb.AppendLine();
+                Outcomes(sb, package.Outcomes, vulnerable: false);
+
+                foreach (var ((version, metadata), _) in versions)
+                {
+                    sb.Append("#### ").Append(version).AppendLine().AppendLine();
+                    DeprecationMetadata(sb, metadata);
+                }
+
+                continue;
+            }
 
             var padding = versions
                 .SelectMany(x => x.Projects.Select(y => y.Length))
@@ -218,42 +311,7 @@ public static class MarkdownFormatter
 
             foreach (var ((version, metadata), projects) in versions)
             {
-                if (metadata.Message is not null)
-                {
-                    sb.AppendJoin(
-                            Environment.NewLine,
-                            metadata.Message.Split("\n").Select(x => $"> {x}")
-                        )
-                        .AppendLine()
-                        .AppendLine();
-                }
-
-                sb.AppendFormat(
-                        CultureInfo.InvariantCulture,
-                        "Reason(s): {0}",
-                        string.Join(", ", metadata.Reasons)
-                    )
-                    .AppendLine()
-                    .AppendLine();
-
-                if (metadata.AlternatePackage is not null)
-                {
-                    sb.AppendFormat(
-                            CultureInfo.InvariantCulture,
-                            "Alternate Package: {0}",
-                            metadata.AlternatePackage.PackageId
-                        )
-                        .AppendLine()
-                        .AppendLine();
-
-                    sb.AppendFormat(
-                            CultureInfo.InvariantCulture,
-                            "Version range: {0}",
-                            metadata.AlternatePackage.Range
-                        )
-                        .AppendLine()
-                        .AppendLine();
-                }
+                DeprecationMetadata(sb, metadata);
 
                 sb.AppendLine("Package used in:");
                 sb.AppendLine();
@@ -283,6 +341,32 @@ public static class MarkdownFormatter
         foreach (var package in vulnerablePackages)
         {
             sb.Append("### ").AppendLine(package.PackageId);
+
+            if (package.Outcomes.Any())
+            {
+                sb.AppendLine();
+                Outcomes(sb, package.Outcomes, vulnerable: true);
+                sb.AppendLine("Advisories:").AppendLine();
+
+                foreach (var ((version, vulnerabilities), _) in package.Versions)
+                {
+                    foreach (var vulnerability in vulnerabilities)
+                    {
+                        sb.AppendFormat(
+                                CultureInfo.InvariantCulture,
+                                "- {0}, severity {1}: {2}",
+                                version,
+                                vulnerability.Severity,
+                                vulnerability.AdvisoryUrl
+                            )
+                            .AppendLine();
+                    }
+                }
+
+                sb.AppendLine();
+
+                continue;
+            }
 
             foreach (var ((version, vulnerabilities), projects) in package.Versions)
             {
