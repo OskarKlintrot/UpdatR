@@ -1,54 +1,62 @@
 ﻿# 📦 Update no packages
 
-## Vulnerable packages
+## Package vulnerabilities
 
 1 fixed by update, 1 still vulnerable after update, 1 not updated, 1 vulnerable after update.
 
-### Vulnerable.Package
+### Vulnerable Package
+
+NuGet ID: `Vulnerable.Package`
 
 | Project | Installed | Updated to | Status |
 |:--------|:----------|:-----------|:-------|
 | Bar/Bar.csproj | 1.0.0 | - | ❌ Not updated |
 | Foo/Foo.csproj | 1.0.0 | 2.0.0 | ⚠️ Still vulnerable after update |
 
-Advisories:
+Security advisories by version:
 
 - 1.0.0, severity 2: https://google.com/
 - 2.0.0, severity 2: https://google.com/
 
-### Fixed.Package
+### Fixed Package
+
+NuGet ID: `Fixed.Package`
 
 | Project | Installed | Updated to | Status |
 |:--------|:----------|:-----------|:-------|
 | Foo/Foo.csproj | 1.0.0 | 1.1.0 | ✅ Fixed by update |
 
-Advisories:
+Security advisories by version:
 
 - 1.0.0, severity 2: https://google.com/
 
-### Newly.Vulnerable.Package
+### Newly Vulnerable Package
+
+NuGet ID: `Newly.Vulnerable.Package`
 
 | Project | Installed | Updated to | Status |
 |:--------|:----------|:-----------|:-------|
 | Foo/Foo.csproj | 1.0.0 | 2.0.0 | ⚠️ Vulnerable after update |
 
-Advisories:
+Security advisories by version:
 
 - 2.0.0, severity 2: https://google.com/
 
 
-## Deprecated packages
+## Package deprecation notices
 
 1 still deprecated after update, 1 deprecated after update.
 
-### Deprecated.Package
+### Deprecated Package
+
+NuGet ID: `Deprecated.Package`
 
 | Project | Installed | Updated to | Status |
 |:--------|:----------|:-----------|:-------|
 | Bar/Bar.csproj | 1.5.0 | 2.0.0 | ⚠️ Still deprecated after update |
 | Foo/Foo.csproj | 1.0.0 | 2.0.0 | ⚠️ Deprecated after update |
 
-#### 2.0.0
+#### Why version 2.0.0 is deprecated
 
 > Deprecated.
 
@@ -58,7 +66,7 @@ Alternate Package: Not.Deprecated
 
 Version range: (, )
 
-#### 1.5.0
+#### Why version 1.5.0 is deprecated
 
 > Deprecated.
 

@@ -1,8 +1,11 @@
 ﻿# 📦 Update no packages
 
-## Vulnerable packages
+## Package vulnerabilities
 
-### Vulnerable.Package
+### Vulnerable Package
+
+NuGet ID: `Vulnerable.Package`
+
 
 #### Used in:
 - Foo/Foo.csproj

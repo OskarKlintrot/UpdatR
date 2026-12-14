@@ -2,32 +2,36 @@
 
 | Updated.Package |
 
-## Vulnerable packages
+## Package vulnerabilities
 
 1 fixed by update.
 
-### Vulnerable.Package
+### Vulnerable Package
+
+NuGet ID: `Vulnerable.Package`
 
 | Project | Installed | Updated to | Status |
 |:--------|:----------|:-----------|:-------|
 | Foo/Foo.csproj | 1.2.3 | 1.2.4 | ✅ Fixed by update |
 
-Advisories:
+Security advisories by version:
 
 - 1.2.3, severity 1: https://google.com/
 
 
-## Deprecated packages
+## Package deprecation notices
 
 1 not updated.
 
-### Deprecated.Package
+### Deprecated Package
+
+NuGet ID: `Deprecated.Package`
 
 | Project | Installed | Updated to | Status |
 |:--------|:----------|:-----------|:-------|
 | Foo/Foo.csproj | 1.2.3 | - | ❌ Not updated |
 
-#### 1.2.3
+#### Why version 1.2.3 is deprecated
 
 > Old and deprecated package.
 

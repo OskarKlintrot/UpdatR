@@ -1,6 +1,9 @@
-﻿## Deprecated packages
+﻿## Package deprecation notices
 
-### Deprecated.Package
+### Deprecated Package
+
+NuGet ID: `Deprecated.Package`
+
 > Old and deprecated package.
 
 Reason(s): Other
