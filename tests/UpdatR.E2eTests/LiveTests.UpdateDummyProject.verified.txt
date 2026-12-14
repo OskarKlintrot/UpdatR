@@ -7,33 +7,49 @@
 
 ## Vulnerable packages
 
-### Microsoft.AspNetCore.App
-Version 2.1.3 with severity 2: https://github.com/advisories/GHSA-j378-6mmw-hqfr
-Version 2.1.3 with severity 2: https://github.com/advisories/GHSA-655q-9gvg-q4cm
-Version 2.1.3 with severity 1: https://github.com/advisories/GHSA-23cv-jh4v-vffm
-Version 2.1.3 with severity 1: https://github.com/advisories/GHSA-prrf-397v-83xh
-Version 2.1.3 with severity 2: https://github.com/advisories/GHSA-6px8-22w5-w334
-Version 2.1.3 with severity 2: https://github.com/advisories/GHSA-hxrm-9w7p-39cc
-Version 2.1.3 with severity 2: https://github.com/advisories/GHSA-f8qx-mjcq-wfgx
+1 fixed by update.
 
-#### Used in:
-- Dummy.App/Dummy.App.csproj
+### Microsoft.AspNetCore.App
+
+| Project | Installed | Updated to | Status |
+|:--------|:----------|:-----------|:-------|
+| Dummy.App/Dummy.App.csproj | 2.1.3 | 2.2.8 | ✅ Fixed by update |
+
+Advisories:
+
+- 2.1.3, severity 2: https://github.com/advisories/GHSA-j378-6mmw-hqfr
+- 2.1.3, severity 2: https://github.com/advisories/GHSA-655q-9gvg-q4cm
+- 2.1.3, severity 1: https://github.com/advisories/GHSA-23cv-jh4v-vffm
+- 2.1.3, severity 1: https://github.com/advisories/GHSA-prrf-397v-83xh
+- 2.1.3, severity 2: https://github.com/advisories/GHSA-6px8-22w5-w334
+- 2.1.3, severity 2: https://github.com/advisories/GHSA-hxrm-9w7p-39cc
+- 2.1.3, severity 2: https://github.com/advisories/GHSA-f8qx-mjcq-wfgx
 
 
 ## Deprecated packages
 
+1 not updated, 1 deprecated after update.
+
 ### Microsoft.AspNetCore.App
+
+| Project | Installed | Updated to | Status |
+|:--------|:----------|:-----------|:-------|
+| Dummy.App/Dummy.App.csproj | 2.1.3 | 2.2.8 | ⚠️ Deprecated after update |
+
+#### 2.2.8
+
 > Deprecated as part of .NET Package Deprecation effort.
 
 Reason(s): Other, Legacy
 
-Package used in:
-
-| Project | Version |
-|:--------|:--------|
-| Dummy.App/Dummy.App.csproj | 2.2.8 |
-
 ### Microsoft.Azure.ServiceBus
+
+| Project | Installed | Updated to | Status |
+|:--------|:----------|:-----------|:-------|
+| Dummy.App/Dummy.App.csproj | 5.2.0 | - | ❌ Not updated |
+
+#### 5.2.0
+
 > Please note, this package is obsolete as of 9/30/2026 and is no longer maintained or monitored. Microsoft encourages you to upgrade to the replacement package, Azure.Messaging.ServiceBus, to continue receiving updates. Refer to the migration guide (https://aka.ms/azsdk/net/migrate/sb) for guidance on upgrading. Refer to our deprecation policy (https://aka.ms/azsdk/support-policies) for more details.
 
 Reason(s): Legacy
@@ -41,13 +57,6 @@ Reason(s): Legacy
 Alternate Package: Azure.Messaging.ServiceBus
 
 Version range: [*, )
-
-Package used in:
-
-| Project | Version |
-|:--------|:--------|
-| Dummy.App/Dummy.App.csproj | 5.2.0 |
-| Dummy.App/Dummy.App.csproj | 5.2.0 |
 
 
 ## Updated packages
@@ -78,33 +87,49 @@ Package used in:
 
 ## Vulnerable packages
 
-### Microsoft.AspNetCore.App
-Version 2.1.3 with severity 2: https://github.com/advisories/GHSA-j378-6mmw-hqfr
-Version 2.1.3 with severity 2: https://github.com/advisories/GHSA-655q-9gvg-q4cm
-Version 2.1.3 with severity 1: https://github.com/advisories/GHSA-23cv-jh4v-vffm
-Version 2.1.3 with severity 1: https://github.com/advisories/GHSA-prrf-397v-83xh
-Version 2.1.3 with severity 2: https://github.com/advisories/GHSA-6px8-22w5-w334
-Version 2.1.3 with severity 2: https://github.com/advisories/GHSA-hxrm-9w7p-39cc
-Version 2.1.3 with severity 2: https://github.com/advisories/GHSA-f8qx-mjcq-wfgx
+1 fixed by update.
 
-#### Used in:
-- Dummy.App/Dummy.App.csproj
+### Microsoft.AspNetCore.App
+
+| Project | Installed | Updated to | Status |
+|:--------|:----------|:-----------|:-------|
+| Dummy.App/Dummy.App.csproj | 2.1.3 | 2.2.8 | ✅ Fixed by update |
+
+Advisories:
+
+- 2.1.3, severity 2: https://github.com/advisories/GHSA-j378-6mmw-hqfr
+- 2.1.3, severity 2: https://github.com/advisories/GHSA-655q-9gvg-q4cm
+- 2.1.3, severity 1: https://github.com/advisories/GHSA-23cv-jh4v-vffm
+- 2.1.3, severity 1: https://github.com/advisories/GHSA-prrf-397v-83xh
+- 2.1.3, severity 2: https://github.com/advisories/GHSA-6px8-22w5-w334
+- 2.1.3, severity 2: https://github.com/advisories/GHSA-hxrm-9w7p-39cc
+- 2.1.3, severity 2: https://github.com/advisories/GHSA-f8qx-mjcq-wfgx
 
 
 ## Deprecated packages
 
+1 not updated, 1 deprecated after update.
+
 ### Microsoft.AspNetCore.App
+
+| Project | Installed | Updated to | Status |
+|:--------|:----------|:-----------|:-------|
+| Dummy.App/Dummy.App.csproj | 2.1.3 | 2.2.8 | ⚠️ Deprecated after update |
+
+#### 2.2.8
+
 > Deprecated as part of .NET Package Deprecation effort.
 
 Reason(s): Other, Legacy
 
-Package used in:
-
-| Project | Version |
-|:--------|:--------|
-| Dummy.App/Dummy.App.csproj | 2.2.8 |
-
 ### Microsoft.Azure.ServiceBus
+
+| Project | Installed | Updated to | Status |
+|:--------|:----------|:-----------|:-------|
+| Dummy.App/Dummy.App.csproj | 5.2.0 | - | ❌ Not updated |
+
+#### 5.2.0
+
 > Please note, this package is obsolete as of 9/30/2026 and is no longer maintained or monitored. Microsoft encourages you to upgrade to the replacement package, Azure.Messaging.ServiceBus, to continue receiving updates. Refer to the migration guide (https://aka.ms/azsdk/net/migrate/sb) for guidance on upgrading. Refer to our deprecation policy (https://aka.ms/azsdk/support-policies) for more details.
 
 Reason(s): Legacy
@@ -112,13 +137,6 @@ Reason(s): Legacy
 Alternate Package: Azure.Messaging.ServiceBus
 
 Version range: [*, )
-
-Package used in:
-
-| Project | Version |
-|:--------|:--------|
-| Dummy.App/Dummy.App.csproj | 5.2.0 |
-| Dummy.App/Dummy.App.csproj | 5.2.0 |
 
 
 ## Updated packages
