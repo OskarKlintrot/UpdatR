@@ -102,6 +102,8 @@ internal sealed record ProjectWithPackages
     private readonly List<LicenseMismatchPackage> _licenseMismatchPackages = [];
     private readonly List<UnsupportedRangePackage> _unsupportedRangePackages = [];
     private readonly List<SkippedUpdatePackage> _skippedUpdatePackages = [];
+    private readonly List<PackageFindingOutcome> _deprecationOutcomes = [];
+    private readonly List<PackageFindingOutcome> _vulnerabilityOutcomes = [];
 
     public string Path { get; init; }
     public IEnumerable<string> UnknownPackages => _unknownPackages;
@@ -112,6 +114,8 @@ internal sealed record ProjectWithPackages
     public IEnumerable<UnsupportedRangePackage> UnsupportedRangePackages =>
         _unsupportedRangePackages;
     public IEnumerable<SkippedUpdatePackage> SkippedUpdatePackages => _skippedUpdatePackages;
+    public IEnumerable<PackageFindingOutcome> DeprecationOutcomes => _deprecationOutcomes;
+    public IEnumerable<PackageFindingOutcome> VulnerabilityOutcomes => _vulnerabilityOutcomes;
 
     public ProjectWithPackages(string path)
     {
@@ -153,6 +157,16 @@ internal sealed record ProjectWithPackages
         _skippedUpdatePackages.Add(package);
     }
 
+    public void AddDeprecationOutcome(PackageFindingOutcome outcome)
+    {
+        _deprecationOutcomes.Add(outcome);
+    }
+
+    public void AddVulnerabilityOutcome(PackageFindingOutcome outcome)
+    {
+        _vulnerabilityOutcomes.Add(outcome);
+    }
+
     public bool AnyPackages() =>
         _updatedPackages.Count > 0
         || _deprecatedPackages.Count > 0
@@ -189,6 +203,19 @@ internal sealed class VulnerablePackage(
     public string PackageId { get; } = packageId;
     public NuGetVersion Version { get; } = version;
     public IEnumerable<PackageVulnerabilityMetadata> Vulnerabilities { get; } = vulnerabilities;
+}
+
+internal sealed class PackageFindingOutcome(
+    string packageId,
+    NuGetVersion installed,
+    NuGetVersion? updatedTo,
+    FindingStatus status
+)
+{
+    public string PackageId { get; } = packageId;
+    public NuGetVersion Installed { get; } = installed;
+    public NuGetVersion? UpdatedTo { get; } = updatedTo;
+    public FindingStatus Status { get; } = status;
 }
 
 internal sealed class LicenseMismatchPackage(

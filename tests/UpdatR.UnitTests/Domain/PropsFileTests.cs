@@ -375,6 +375,12 @@ public class PropsFileTests : IDisposable
 
         Assert.Equal("Some.Package", deprecated.PackageId);
         Assert.Equal(NuGetVersion.Parse("1.5.0"), deprecated.Version);
+
+        var outcome = Assert.Single(result.DeprecationOutcomes);
+
+        Assert.Equal(FindingStatus.NotUpdated, outcome.Status);
+        Assert.Equal(NuGetVersion.Parse("1.5.0"), outcome.Installed);
+        Assert.Null(outcome.UpdatedTo);
         Assert.Contains("""Version="1.*" """.Trim(), File.ReadAllText(_propsPath));
     }
 

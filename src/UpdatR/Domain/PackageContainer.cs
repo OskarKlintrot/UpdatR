@@ -158,241 +158,267 @@ internal abstract partial class PackageContainer
         foreach (var candidate in EnumerateCandidates())
         {
             var packageId = candidate.PackageId;
-            var versionStr = candidate.VersionString;
 
-            // An explicit tfmOverride always wins (same as ResolveTfms itself). Otherwise, a
-            // candidate resolved to a more precise subset of the container's target
-            // framework(s) - e.g. via a Condition on $(TargetFramework) - is only checked for
-            // compatibility against that subset, so the same package can be updated to a
-            // different version for each subset independently.
-            var candidateTfms =
-                tfm is null && candidate.ApplicableTfms is { Count: > 0 } specificTfms
-                    ? specificTfms
-                    : tfms;
+            // Deprecation/vulnerabilities are reported once the installed version and the
+            // version it's updated to (if any) are both known, so the report can say whether
+            // the update fixes them. The loop body has many early continues - the finally
+            // makes sure every one of them reports exactly once.
+            NuGetVersion? installedVersion = null;
+            PackageMetadata? installedMetadata = null;
+            PackageMetadata? updatedTo = null;
 
-            VersionRange? versionRange = null;
-            NuGetVersion? version;
-
-            if (NuGetVersion.TryParse(versionStr, out var parsedVersion))
+            try
             {
-                version = parsedVersion;
-            }
-            else if (VersionRange.TryParse(versionStr, out versionRange))
-            {
-                // A floating version, e.g. "4.8.*", or a version range, e.g. "[1.0,2.0)". The
-                // concrete version is resolved further down, once the package's available
-                // versions are known.
-                version = null;
-            }
-            else
-            {
-                OnUnparseableVersion(candidate, logger);
+                var versionStr = candidate.VersionString;
 
-                continue;
-            }
+                // An explicit tfmOverride always wins (same as ResolveTfms itself). Otherwise, a
+                // candidate resolved to a more precise subset of the container's target
+                // framework(s) - e.g. via a Condition on $(TargetFramework) - is only checked for
+                // compatibility against that subset, so the same package can be updated to a
+                // different version for each subset independently.
+                var candidateTfms =
+                    tfm is null && candidate.ApplicableTfms is { Count: > 0 } specificTfms
+                        ? specificTfms
+                        : tfms;
 
-            if (!packages.TryGetValue(packageId, out var package))
-            {
-                LogMissingPackage(logger, packageId);
+                VersionRange? versionRange = null;
+                NuGetVersion? version;
 
-                project.AddUnknownPackage(packageId);
-
-                continue;
-            }
-            else if (package is null)
-            {
-                // Ignore package
-
-                continue;
-            }
-
-            if (versionRange is not null)
-            {
-                // Resolve the version NuGet would currently pick for the floating version/range,
-                // so it can be used the same way an exact version would be below.
-                var resolved = package
-                    .PackageMetadatas.Where(x => Satisfies(versionRange, x.Version))
-                    .OrderByDescending(x => x.Version)
-                    .FirstOrDefault();
-
-                if (resolved is null)
+                if (NuGetVersion.TryParse(versionStr, out var parsedVersion))
                 {
-                    LogFloatingVersionSkipped(
-                        logger,
-                        versionStr,
-                        ReferenceKind,
-                        candidate.SiteText
-                    );
+                    version = parsedVersion;
+                }
+                else if (VersionRange.TryParse(versionStr, out versionRange))
+                {
+                    // A floating version, e.g. "4.8.*", or a version range, e.g. "[1.0,2.0)". The
+                    // concrete version is resolved further down, once the package's available
+                    // versions are known.
+                    version = null;
+                }
+                else
+                {
+                    OnUnparseableVersion(candidate, logger);
 
                     continue;
                 }
 
-                version = resolved.Version;
+                if (!packages.TryGetValue(packageId, out var package))
+                {
+                    LogMissingPackage(logger, packageId);
 
-                CheckForDeprecationAndVulnerabilities(logger, project, packageId, resolved);
-                CheckForLicenseMismatch(
-                    logger,
-                    project,
-                    packageId,
-                    version,
-                    resolved,
-                    allowedLicenses
-                );
-            }
-            else if (package.TryGet(version!, out var metadata))
-            {
-                CheckForDeprecationAndVulnerabilities(logger, project, packageId, metadata);
-                CheckForLicenseMismatch(
-                    logger,
-                    project,
-                    packageId,
-                    version!,
-                    metadata,
-                    allowedLicenses
-                );
-            }
+                    project.AddUnknownPackage(packageId);
 
-            var alignMajor = TfmAlignment.ResolveAlignMajor(ResolveAlignmentTfms(candidateTfms));
+                    continue;
+                }
+                else if (package is null)
+                {
+                    // Ignore package
 
-            var alignWithTfmMaxMajor = shouldAlignWithTfm(packageId)
-                ? TfmAlignment.ResolveMaxMajor(alignMajor, version!)
-                : null;
+                    continue;
+                }
 
-            var policyMaxMajor = ResolvePackagePolicyMaxMajor(packagePolicies, packageId);
-
-            var maxMajor = CombineMaxMajor(alignWithTfmMaxMajor, policyMaxMajor);
-
-            if (
-                !TargetFrameworkCompatibility.TryGetLatestCompatibleWithAllTfms(
-                    package,
-                    version!,
-                    candidateTfms,
-                    usePrerelease,
-                    allowedLicenses,
-                    out var updateTo,
-                    maxMajor
-                )
-            )
-            {
                 if (versionRange is not null)
                 {
-                    // Nothing newer than what the floating version/range already resolves to.
-                    LogFloatingVersionSkipped(
+                    // Resolve the version NuGet would currently pick for the floating version/range,
+                    // so it can be used the same way an exact version would be below.
+                    var resolved = package
+                        .PackageMetadatas.Where(x => Satisfies(versionRange, x.Version))
+                        .OrderByDescending(x => x.Version)
+                        .FirstOrDefault();
+
+                    if (resolved is null)
+                    {
+                        LogFloatingVersionSkipped(
+                            logger,
+                            versionStr,
+                            ReferenceKind,
+                            candidate.SiteText
+                        );
+
+                        continue;
+                    }
+
+                    version = resolved.Version;
+                    installedVersion = version;
+                    installedMetadata = resolved;
+
+                    CheckForLicenseMismatch(
                         logger,
-                        versionStr,
-                        ReferenceKind,
-                        candidate.SiteText
+                        project,
+                        packageId,
+                        version,
+                        resolved,
+                        allowedLicenses
+                    );
+                }
+                else
+                {
+                    installedVersion = version;
+
+                    if (package.TryGet(version!, out var metadata))
+                    {
+                        installedMetadata = metadata;
+
+                        CheckForLicenseMismatch(
+                            logger,
+                            project,
+                            packageId,
+                            version!,
+                            metadata,
+                            allowedLicenses
+                        );
+                    }
+                }
+
+                var alignMajor = TfmAlignment.ResolveAlignMajor(
+                    ResolveAlignmentTfms(candidateTfms)
+                );
+
+                var alignWithTfmMaxMajor = shouldAlignWithTfm(packageId)
+                    ? TfmAlignment.ResolveMaxMajor(alignMajor, version!)
+                    : null;
+
+                var policyMaxMajor = ResolvePackagePolicyMaxMajor(packagePolicies, packageId);
+
+                var maxMajor = CombineMaxMajor(alignWithTfmMaxMajor, policyMaxMajor);
+
+                if (
+                    !TargetFrameworkCompatibility.TryGetLatestCompatibleWithAllTfms(
+                        package,
+                        version!,
+                        candidateTfms,
+                        usePrerelease,
+                        allowedLicenses,
+                        out var updateTo,
+                        maxMajor
+                    )
+                )
+                {
+                    if (versionRange is not null)
+                    {
+                        // Nothing newer than what the floating version/range already resolves to.
+                        LogFloatingVersionSkipped(
+                            logger,
+                            versionStr,
+                            ReferenceKind,
+                            candidate.SiteText
+                        );
+
+                        continue;
+                    }
+
+                    CheckForSkippedLicenseMismatch(
+                        logger,
+                        project,
+                        package,
+                        packageId,
+                        version!,
+                        candidateTfms,
+                        usePrerelease,
+                        allowedLicenses,
+                        maxMajor
+                    );
+
+                    CheckForSkippedUpdate(
+                        logger,
+                        project,
+                        package,
+                        packageId,
+                        version!,
+                        usePrerelease,
+                        allowedLicenses,
+                        alignWithTfmMaxMajor,
+                        policyMaxMajor
                     );
 
                     continue;
                 }
 
-                CheckForDeprecationAndVulnerabilities(
-                    logger,
-                    project,
-                    packageId,
-                    package.PackageMetadatas.FirstOrDefault(x => x.Version == version)
-                );
-
-                CheckForSkippedLicenseMismatch(
-                    logger,
-                    project,
-                    package,
-                    packageId,
-                    version!,
-                    candidateTfms,
-                    usePrerelease,
-                    allowedLicenses,
-                    maxMajor
-                );
+                updateTo = AdjustUpdateTarget(candidate, package, version!, updateTo);
 
                 CheckForSkippedUpdate(
                     logger,
                     project,
                     package,
                     packageId,
-                    version!,
+                    updateTo.Version,
                     usePrerelease,
                     allowedLicenses,
                     alignWithTfmMaxMajor,
                     policyMaxMajor
                 );
 
-                continue;
-            }
-
-            updateTo = AdjustUpdateTarget(candidate, package, version!, updateTo);
-
-            CheckForSkippedUpdate(
-                logger,
-                project,
-                package,
-                packageId,
-                updateTo.Version,
-                usePrerelease,
-                allowedLicenses,
-                alignWithTfmMaxMajor,
-                policyMaxMajor
-            );
-
-            if (updateTo.Version <= version!)
-            {
-                // AdjustUpdateTarget capped the target back to - or below - the installed
-                // version, e.g. a dotnet tool that's already in step with the package it's
-                // pinned to. Applying it would needlessly rewrite the file, report a bogus
-                // "updated X from V to V" (tripping --fail-on outdated), and in the "tool is
-                // ahead of its pin" case actually downgrade it.
-                continue;
-            }
-
-            if (versionRange is not null)
-            {
-                if (Satisfies(versionRange, updateTo.Version))
+                if (updateTo.Version <= version!)
                 {
-                    // The newer version is already covered by the existing floating version/range
-                    // - NuGet already resolves to it automatically, nothing to write.
+                    // AdjustUpdateTarget capped the target back to - or below - the installed
+                    // version, e.g. a dotnet tool that's already in step with the package it's
+                    // pinned to. Applying it would needlessly rewrite the file, report a bogus
+                    // "updated X from V to V" (tripping --fail-on outdated), and in the "tool is
+                    // ahead of its pin" case actually downgrade it.
                     continue;
                 }
 
-                var newVersionStr = BuildFloatingVersionString(versionRange, updateTo.Version);
-
-                if (newVersionStr is null)
+                if (versionRange is not null)
                 {
-                    // Don't know how to safely rewrite this kind of floating version/range (e.g.
-                    // a prerelease float, or a fixed range like "[1.0,2.0)") - leave it as-is,
-                    // but call it out clearly since a newer version is available.
-                    LogUnsupportedVersionRange(
-                        logger,
-                        versionStr,
-                        ReferenceKind,
-                        candidate.SiteText
-                    );
+                    if (Satisfies(versionRange, updateTo.Version))
+                    {
+                        // The newer version is already covered by the existing floating version/range
+                        // - NuGet already resolves to it automatically, nothing to write.
+                        continue;
+                    }
 
-                    project.AddUnsupportedRangePackage(new(packageId, versionStr));
+                    var newVersionStr = BuildFloatingVersionString(versionRange, updateTo.Version);
+
+                    if (newVersionStr is null)
+                    {
+                        // Don't know how to safely rewrite this kind of floating version/range (e.g.
+                        // a prerelease float, or a fixed range like "[1.0,2.0)") - leave it as-is,
+                        // but call it out clearly since a newer version is available.
+                        LogUnsupportedVersionRange(
+                            logger,
+                            versionStr,
+                            ReferenceKind,
+                            candidate.SiteText
+                        );
+
+                        project.AddUnsupportedRangePackage(new(packageId, versionStr));
+
+                        continue;
+                    }
+
+                    ApplyVersionUpdate(candidate, newVersionStr);
+                    changed = true;
+
+                    LogUpdateSuccessful(logger, Name, packageId, version!, updateTo.Version);
+
+                    project.AddUpdatedPackage(new(packageId, version!, updateTo.Version));
+                    updatedTo = updateTo;
 
                     continue;
                 }
 
-                ApplyVersionUpdate(candidate, newVersionStr);
+                ApplyVersionUpdate(candidate, updateTo.Version.ToString());
                 changed = true;
 
                 LogUpdateSuccessful(logger, Name, packageId, version!, updateTo.Version);
 
                 project.AddUpdatedPackage(new(packageId, version!, updateTo.Version));
-
-                CheckForDeprecationAndVulnerabilities(logger, project, packageId, updateTo);
-
-                continue;
+                updatedTo = updateTo;
             }
-
-            ApplyVersionUpdate(candidate, updateTo.Version.ToString());
-            changed = true;
-
-            LogUpdateSuccessful(logger, Name, packageId, version!, updateTo.Version);
-
-            project.AddUpdatedPackage(new(packageId, version!, updateTo.Version));
-
-            CheckForDeprecationAndVulnerabilities(logger, project, packageId, updateTo);
+            finally
+            {
+                if (installedVersion is not null)
+                {
+                    ReportFindings(
+                        logger,
+                        project,
+                        packageId,
+                        installedVersion,
+                        installedMetadata,
+                        updatedTo
+                    );
+                }
+            }
         }
 
         if (changed)
@@ -407,6 +433,59 @@ internal abstract partial class PackageContainer
             ? project
             : null;
     }
+
+    private static void ReportFindings(
+        ILogger logger,
+        ProjectWithPackages project,
+        string packageId,
+        NuGetVersion installedVersion,
+        PackageMetadata? installedMetadata,
+        PackageMetadata? updatedTo
+    )
+    {
+        CheckForDeprecationAndVulnerabilities(logger, project, packageId, installedMetadata);
+        CheckForDeprecationAndVulnerabilities(logger, project, packageId, updatedTo);
+
+        var deprecationStatus = ResolveFindingStatus(
+            installedFlagged: installedMetadata?.DeprecationMetadata is not null,
+            updated: updatedTo is not null,
+            updatedFlagged: updatedTo?.DeprecationMetadata is not null
+        );
+
+        if (deprecationStatus is { } deprecation)
+        {
+            project.AddDeprecationOutcome(
+                new(packageId, installedVersion, updatedTo?.Version, deprecation)
+            );
+        }
+
+        var vulnerabilityStatus = ResolveFindingStatus(
+            installedFlagged: installedMetadata?.Vulnerabilities?.Any() == true,
+            updated: updatedTo is not null,
+            updatedFlagged: updatedTo?.Vulnerabilities?.Any() == true
+        );
+
+        if (vulnerabilityStatus is { } vulnerability)
+        {
+            project.AddVulnerabilityOutcome(
+                new(packageId, installedVersion, updatedTo?.Version, vulnerability)
+            );
+        }
+    }
+
+    private static FindingStatus? ResolveFindingStatus(
+        bool installedFlagged,
+        bool updated,
+        bool updatedFlagged
+    ) =>
+        (installedFlagged, updated, updatedFlagged) switch
+        {
+            (true, false, _) => FindingStatus.NotUpdated,
+            (true, true, false) => FindingStatus.FixedByUpdate,
+            (true, true, true) => FindingStatus.NotFixedByUpdate,
+            (false, true, true) => FindingStatus.IntroducedByUpdate,
+            _ => null,
+        };
 
     private static void CheckForDeprecationAndVulnerabilities(
         ILogger logger,

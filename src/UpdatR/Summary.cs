@@ -105,6 +105,9 @@ public sealed class Summary(
                     .OrderBy(x => x.Project)
             ));
 
+        var deprecationOutcomes = GroupOutcomes(result, x => x.DeprecationOutcomes);
+        var vulnerabilityOutcomes = GroupOutcomes(result, x => x.VulnerabilityOutcomes);
+
         var deprecatedPackages = result
             .Projects.SelectMany(x =>
                 x.DeprecatedPackages.Select(y => (Package: y, Project: x.Path))
@@ -118,7 +121,7 @@ public sealed class Summary(
                         (
                             y.Key,
                             y.First().Package.DeprecationMetadata,
-                            Projects: y.Select(z => z.Project)
+                            Projects: y.Select(z => z.Project).Distinct()
                         )
                     )
                 )
@@ -128,7 +131,10 @@ public sealed class Summary(
                 x.Versions.Select(y =>
                     (new DeprecatedVersion(y.Key, y.DeprecationMetadata), y.Projects)
                 )
-            ));
+            )
+            {
+                Outcomes = deprecationOutcomes.GetValueOrDefault(x.PackageId, []),
+            });
 
         var vulnerablePackages = result
             .Projects.SelectMany(x =>
@@ -143,7 +149,7 @@ public sealed class Summary(
                         (
                             y.Key,
                             y.First().Package.Vulnerabilities,
-                            Projects: y.Select(z => z.Project)
+                            Projects: y.Select(z => z.Project).Distinct()
                         )
                     )
                 )
@@ -153,7 +159,10 @@ public sealed class Summary(
                 x.Versions.Select(y =>
                     (new VulnerableVersion(y.Key, y.Vulnerabilities), y.Projects)
                 )
-            ));
+            )
+            {
+                Outcomes = vulnerabilityOutcomes.GetValueOrDefault(x.PackageId, []),
+            });
 
         var licenseMismatchPackages = result
             .Projects.SelectMany(x =>
@@ -231,6 +240,28 @@ public sealed class Summary(
             failOnIncomplete
         );
     }
+
+    private static Dictionary<string, IEnumerable<FindingOutcome>> GroupOutcomes(
+        Result result,
+        Func<ProjectWithPackages, IEnumerable<PackageFindingOutcome>> selector
+    ) =>
+        result
+            .Projects.SelectMany(x => selector(x).Select(y => (Outcome: y, Project: x.Path)))
+            .GroupBy(x => x.Outcome.PackageId)
+            .ToDictionary(
+                x => x.Key,
+                x =>
+                    (IEnumerable<FindingOutcome>)
+                        [
+                            .. x.Select(y => new FindingOutcome(
+                                    y.Project,
+                                    y.Outcome.Installed,
+                                    y.Outcome.UpdatedTo,
+                                    y.Outcome.Status
+                                ))
+                                .OrderBy(y => y.Project, StringComparer.Ordinal),
+                        ]
+            );
 }
 
 public sealed record UpdatedPackage(
@@ -241,7 +272,14 @@ public sealed record UpdatedPackage(
 public sealed record DeprecatedPackage(
     string PackageId,
     IEnumerable<(DeprecatedVersion Version, IEnumerable<string> Projects)> Versions
-);
+)
+{
+    /// <summary>
+    /// Per project, the installed version, the version it was updated to (if any) and whether the
+    /// update leaves the package deprecated - see <see cref="FindingStatus"/>.
+    /// </summary>
+    public IEnumerable<FindingOutcome> Outcomes { get; init; } = [];
+}
 
 public sealed record DeprecatedVersion(
     NuGetVersion NuGetVersion,
@@ -251,6 +289,29 @@ public sealed record DeprecatedVersion(
 public sealed record VulnerablePackage(
     string PackageId,
     IEnumerable<(VulnerableVersion Version, IEnumerable<string> Projects)> Versions
+)
+{
+    /// <summary>
+    /// Per project, the installed version, the version it was updated to (if any) and whether the
+    /// update leaves the package vulnerable - see <see cref="FindingStatus"/>.
+    /// </summary>
+    public IEnumerable<FindingOutcome> Outcomes { get; init; } = [];
+}
+
+/// <summary>
+/// What happened to one deprecated or vulnerable package reference in <paramref name="Project"/>.
+/// </summary>
+/// <param name="Project">The project or props file the package is referenced in.</param>
+/// <param name="Installed">The version referenced before the update.</param>
+/// <param name="UpdatedTo">
+/// The version it was updated to, or <see langword="null"/> if it wasn't updated.
+/// </param>
+/// <param name="Status">Whether the update fixes, keeps or introduces the finding.</param>
+public sealed record FindingOutcome(
+    string Project,
+    NuGetVersion Installed,
+    NuGetVersion? UpdatedTo,
+    FindingStatus Status
 );
 
 public sealed record VulnerableVersion(

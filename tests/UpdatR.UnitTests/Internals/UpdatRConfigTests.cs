@@ -472,13 +472,13 @@ public class UpdatRConfigTests
     [InlineData("""{ "packagePolicies": [{ "package": "Serilog*", "maxMajor": 3 }] }""")]
     [InlineData(
         """
-            {
-              "packagePolicies": [
-                { "package": "Serilog*", "maxMajor": 3 },
-                { "package": "Foo", "maxMajor": 0 }
-              ]
-            }
-            """
+        {
+          "packagePolicies": [
+            { "package": "Serilog*", "maxMajor": 3 },
+            { "package": "Foo", "maxMajor": 0 }
+          ]
+        }
+        """
     )]
     public void ValidateReturnsNoErrorsForValidPackagePoliciesValue(string json)
     {
