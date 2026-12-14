@@ -56,7 +56,8 @@ public static class JsonFormatter
                                 : null,
                             version.Projects.ToArray()
                         ))
-                        .ToArray()
+                        .ToArray(),
+                    Outcomes(package.Outcomes)
                 ))
                 .ToArray(),
             VulnerablePackages: summary
@@ -75,7 +76,8 @@ public static class JsonFormatter
                                 .ToArray(),
                             version.Projects.ToArray()
                         ))
-                        .ToArray()
+                        .ToArray(),
+                    Outcomes(package.Outcomes)
                 ))
                 .ToArray(),
             LicenseMismatchPackages: summary
@@ -129,6 +131,16 @@ public static class JsonFormatter
         return JsonSerializer.Serialize(dto, Options);
     }
 
+    private static JsonFindingOutcome[] Outcomes(IEnumerable<FindingOutcome> outcomes) =>
+        outcomes
+            .Select(outcome => new JsonFindingOutcome(
+                outcome.Project,
+                outcome.Installed.ToString(),
+                outcome.UpdatedTo?.ToString(),
+                outcome.Status
+            ))
+            .ToArray();
+
     private sealed record JsonSummary(
         int SchemaVersion,
         bool ShouldFail,
@@ -154,7 +166,15 @@ public static class JsonFormatter
 
     private sealed record JsonDeprecatedPackage(
         string PackageId,
-        IReadOnlyList<JsonDeprecatedPackageVersion> Versions
+        IReadOnlyList<JsonDeprecatedPackageVersion> Versions,
+        IReadOnlyList<JsonFindingOutcome> Outcomes
+    );
+
+    private sealed record JsonFindingOutcome(
+        string Project,
+        string Installed,
+        string? UpdatedTo,
+        FindingStatus Status
     );
 
     private sealed record JsonDeprecatedPackageVersion(
@@ -169,7 +189,8 @@ public static class JsonFormatter
 
     private sealed record JsonVulnerablePackage(
         string PackageId,
-        IReadOnlyList<JsonVulnerablePackageVersion> Versions
+        IReadOnlyList<JsonVulnerablePackageVersion> Versions,
+        IReadOnlyList<JsonFindingOutcome> Outcomes
     );
 
     private sealed record JsonVulnerablePackageVersion(

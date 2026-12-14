@@ -365,6 +365,74 @@ public class MarkdownFormatterTests
 
     [Theory]
     [MemberData(nameof(GetMethods))]
+    public Task FindingOutcomes(string method)
+    {
+        // Arrange
+        var methodInfo = typeof(MarkdownFormatter).GetMethod(
+            method,
+            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public
+        )!;
+        var root = Path.GetTempPath();
+        var advisory = new PackageVulnerabilityMetadata(new Uri("https://google.com"), 2);
+
+        var foo = new ProjectBuilder(root)
+            .WithVulnerablePackage("Vulnerable.Package", "1.0.0", advisory)
+            .WithVulnerablePackage("Vulnerable.Package", "2.0.0", advisory)
+            .WithVulnerabilityOutcome(
+                "Vulnerable.Package",
+                "1.0.0",
+                "2.0.0",
+                FindingStatus.NotFixedByUpdate
+            )
+            .WithVulnerablePackage("Fixed.Package", "1.0.0", advisory)
+            .WithVulnerabilityOutcome(
+                "Fixed.Package",
+                "1.0.0",
+                "1.1.0",
+                FindingStatus.FixedByUpdate
+            )
+            .WithVulnerablePackage("Newly.Vulnerable.Package", "2.0.0", advisory)
+            .WithVulnerabilityOutcome(
+                "Newly.Vulnerable.Package",
+                "1.0.0",
+                "2.0.0",
+                FindingStatus.IntroducedByUpdate
+            )
+            .WithDeprecatedPackage("Deprecated.Package", "2.0.0", "Deprecated.")
+            .WithDeprecationOutcome(
+                "Deprecated.Package",
+                "1.0.0",
+                "2.0.0",
+                FindingStatus.IntroducedByUpdate
+            )
+            .Build();
+
+        var bar = new ProjectBuilder(root, Path.Combine("Bar", "Bar.csproj"))
+            .WithVulnerablePackage("Vulnerable.Package", "1.0.0", advisory)
+            .WithVulnerabilityOutcome("Vulnerable.Package", "1.0.0", null, FindingStatus.NotUpdated)
+            .WithDeprecatedPackage("Deprecated.Package", "1.5.0", "Deprecated.")
+            .WithDeprecatedPackage("Deprecated.Package", "2.0.0", "Deprecated.")
+            .WithDeprecationOutcome(
+                "Deprecated.Package",
+                "1.5.0",
+                "2.0.0",
+                FindingStatus.NotFixedByUpdate
+            )
+            .Build();
+
+        var summary = Summary.Create(
+            new ResultBuilder(root).WithProject(foo).WithProject(bar).Build()
+        );
+
+        // Act
+        var md = methodInfo.Invoke(null, [summary]);
+
+        // Assert
+        return Verify(md).UseParameters(method);
+    }
+
+    [Theory]
+    [MemberData(nameof(GetMethods))]
     public Task KitchenSink(string method)
     {
         // Arrange
@@ -382,6 +450,13 @@ public class MarkdownFormatterTests
                 "Vulnerable.Package",
                 "1.2.3",
                 new PackageVulnerabilityMetadata(new Uri("https://google.com"), 1)
+            )
+            .WithDeprecationOutcome("Deprecated.Package", "1.2.3", null, FindingStatus.NotUpdated)
+            .WithVulnerabilityOutcome(
+                "Vulnerable.Package",
+                "1.2.3",
+                "1.2.4",
+                FindingStatus.FixedByUpdate
             )
             .WithSkippedUpdatePackage(
                 "Skipped.Package",
@@ -514,6 +589,43 @@ internal sealed class ProjectBuilder
 
         return this;
     }
+
+    public ProjectBuilder WithDeprecationOutcome(
+        string packageId,
+        string installed,
+        string? updatedTo,
+        FindingStatus status
+    )
+    {
+        _project.AddDeprecationOutcome(CreateOutcome(packageId, installed, updatedTo, status));
+
+        return this;
+    }
+
+    public ProjectBuilder WithVulnerabilityOutcome(
+        string packageId,
+        string installed,
+        string? updatedTo,
+        FindingStatus status
+    )
+    {
+        _project.AddVulnerabilityOutcome(CreateOutcome(packageId, installed, updatedTo, status));
+
+        return this;
+    }
+
+    private static PackageFindingOutcome CreateOutcome(
+        string packageId,
+        string installed,
+        string? updatedTo,
+        FindingStatus status
+    ) =>
+        new(
+            packageId,
+            NuGetVersion.Parse(installed),
+            updatedTo is null ? null : NuGetVersion.Parse(updatedTo),
+            status
+        );
 
     public ProjectWithPackages Build() => _project;
 }

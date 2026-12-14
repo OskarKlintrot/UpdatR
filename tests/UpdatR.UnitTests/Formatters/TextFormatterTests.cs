@@ -33,6 +33,13 @@ public class TextFormatterTests
                 "1.2.3",
                 new PackageVulnerabilityMetadata(new Uri("https://google.com"), 1)
             )
+            .WithDeprecationOutcome("Deprecated.Package", "1.2.3", null, FindingStatus.NotUpdated)
+            .WithVulnerabilityOutcome(
+                "Vulnerable.Package",
+                "1.2.3",
+                "1.2.4",
+                FindingStatus.FixedByUpdate
+            )
             .WithSkippedUpdatePackage(
                 "Skipped.Package",
                 "2.0.0",
