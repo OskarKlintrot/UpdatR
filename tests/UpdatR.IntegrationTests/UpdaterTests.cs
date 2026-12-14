@@ -1971,13 +1971,12 @@ public class UpdaterTests
             TestContext.Current.CancellationToken
         );
         var itemGroups = string.Concat(
-            tfms.Select(tfm =>
-                $"""
-                      <ItemGroup Condition="'$(TargetFramework)' == '{tfm}'">
-                        <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="5.0.12" />
-                      </ItemGroup>
+            tfms.Select(tfm => $"""
+                  <ItemGroup Condition="'$(TargetFramework)' == '{tfm}'">
+                    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="5.0.12" />
+                  </ItemGroup>
 
-                    """
+                """
             )
         );
         var propsOriginal = $"""
@@ -2021,13 +2020,11 @@ public class UpdaterTests
             expected: tfms.Length,
             actual: updates.Count(x => x == "Microsoft.EntityFrameworkCore 5.0.12->5.0.16")
         );
-        var efUpdates = Assert.Single(
-            summary.UpdatedPackages,
-            x => x.PackageId == "Microsoft.EntityFrameworkCore"
+        var efUpdates = Assert.Single(summary.UpdatedPackages, x =>
+            x.PackageId == "Microsoft.EntityFrameworkCore"
         );
-        Assert.All(
-            efUpdates.Updates,
-            update => Assert.Equal(Path.GetRelativePath(temp, propsPath), update.Project)
+        Assert.All(efUpdates.Updates, update =>
+            Assert.Equal(Path.GetRelativePath(temp, propsPath), update.Project)
         );
         Assert.Contains("dotnet-ef 5.0.5->5.0.16", updates);
         if (dryRun)
@@ -2057,9 +2054,8 @@ public class UpdaterTests
             Assert.Equal(tfms.Length, updatedGroups.Length);
             foreach (var tfm in tfms)
             {
-                var group = Assert.Single(
-                    updatedGroups,
-                    x => (string?)x.Attribute("Condition") == $"'$(TargetFramework)' == '{tfm}'"
+                var group = Assert.Single(updatedGroups, x =>
+                    (string?)x.Attribute("Condition") == $"'$(TargetFramework)' == '{tfm}'"
                 );
                 var package = Assert.Single(group.Elements("PackageVersion"));
                 Assert.Equal(
