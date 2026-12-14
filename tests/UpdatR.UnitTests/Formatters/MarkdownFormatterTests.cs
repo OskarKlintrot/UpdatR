@@ -376,31 +376,31 @@ public class MarkdownFormatterTests
         var advisory = new PackageVulnerabilityMetadata(new Uri("https://google.com"), 2);
 
         var foo = new ProjectBuilder(root)
-            .WithVulnerablePackage("Vulnerable.Package", "1.0.0", advisory)
-            .WithVulnerablePackage("Vulnerable.Package", "2.0.0", advisory)
+            .WithVulnerablePackage("Acme.Http.Client", "1.0.0", advisory)
+            .WithVulnerablePackage("Acme.Http.Client", "2.0.0", advisory)
             .WithVulnerabilityOutcome(
-                "Vulnerable.Package",
+                "Acme.Http.Client",
                 "1.0.0",
                 "2.0.0",
                 FindingStatus.NotFixedByUpdate
             )
-            .WithVulnerablePackage("Fixed.Package", "1.0.0", advisory)
+            .WithVulnerablePackage("Acme.Serialization", "1.0.0", advisory)
             .WithVulnerabilityOutcome(
-                "Fixed.Package",
+                "Acme.Serialization",
                 "1.0.0",
                 "1.1.0",
                 FindingStatus.FixedByUpdate
             )
-            .WithVulnerablePackage("Newly.Vulnerable.Package", "2.0.0", advisory)
+            .WithVulnerablePackage("Acme.Compression", "2.0.0", advisory)
             .WithVulnerabilityOutcome(
-                "Newly.Vulnerable.Package",
+                "Acme.Compression",
                 "1.0.0",
                 "2.0.0",
                 FindingStatus.IntroducedByUpdate
             )
-            .WithDeprecatedPackage("Deprecated.Package", "2.0.0", "Deprecated.")
+            .WithDeprecatedPackage("Acme.Messaging", "2.0.0", "Deprecated.")
             .WithDeprecationOutcome(
-                "Deprecated.Package",
+                "Acme.Messaging",
                 "1.0.0",
                 "2.0.0",
                 FindingStatus.IntroducedByUpdate
@@ -408,12 +408,12 @@ public class MarkdownFormatterTests
             .Build();
 
         var bar = new ProjectBuilder(root, Path.Combine("Bar", "Bar.csproj"))
-            .WithVulnerablePackage("Vulnerable.Package", "1.0.0", advisory)
-            .WithVulnerabilityOutcome("Vulnerable.Package", "1.0.0", null, FindingStatus.NotUpdated)
-            .WithDeprecatedPackage("Deprecated.Package", "1.5.0", "Deprecated.")
-            .WithDeprecatedPackage("Deprecated.Package", "2.0.0", "Deprecated.")
+            .WithVulnerablePackage("Acme.Http.Client", "1.0.0", advisory)
+            .WithVulnerabilityOutcome("Acme.Http.Client", "1.0.0", null, FindingStatus.NotUpdated)
+            .WithDeprecatedPackage("Acme.Messaging", "1.5.0", "Deprecated.")
+            .WithDeprecatedPackage("Acme.Messaging", "2.0.0", "Deprecated.")
             .WithDeprecationOutcome(
-                "Deprecated.Package",
+                "Acme.Messaging",
                 "1.5.0",
                 "2.0.0",
                 FindingStatus.NotFixedByUpdate

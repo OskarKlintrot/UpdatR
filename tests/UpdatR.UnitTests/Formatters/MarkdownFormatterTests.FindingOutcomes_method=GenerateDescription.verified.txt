@@ -1,60 +1,52 @@
-﻿## Package vulnerabilities
+﻿## Vulnerable packages
 
 1 fixed by update, 1 still vulnerable after update, 1 not updated, 1 vulnerable after update.
 
-### Vulnerable Package
-
-NuGet ID: `Vulnerable.Package`
+### Acme.Http.Client
 
 | Project | Installed | Updated to | Status |
 |:--------|:----------|:-----------|:-------|
 | Bar/Bar.csproj | 1.0.0 | - | ❌ Not updated |
 | Foo/Foo.csproj | 1.0.0 | 2.0.0 | ⚠️ Still vulnerable after update |
 
-Security advisories by version:
+Advisories:
 
 - 1.0.0, severity 2: https://google.com/
 - 2.0.0, severity 2: https://google.com/
 
-### Fixed Package
-
-NuGet ID: `Fixed.Package`
+### Acme.Serialization
 
 | Project | Installed | Updated to | Status |
 |:--------|:----------|:-----------|:-------|
 | Foo/Foo.csproj | 1.0.0 | 1.1.0 | ✅ Fixed by update |
 
-Security advisories by version:
+Advisories:
 
 - 1.0.0, severity 2: https://google.com/
 
-### Newly Vulnerable Package
-
-NuGet ID: `Newly.Vulnerable.Package`
+### Acme.Compression
 
 | Project | Installed | Updated to | Status |
 |:--------|:----------|:-----------|:-------|
 | Foo/Foo.csproj | 1.0.0 | 2.0.0 | ⚠️ Vulnerable after update |
 
-Security advisories by version:
+Advisories:
 
 - 2.0.0, severity 2: https://google.com/
 
 
-## Package deprecation notices
+## Deprecated packages
 
 1 still deprecated after update, 1 deprecated after update.
 
-### Deprecated Package
-
-NuGet ID: `Deprecated.Package`
+### Acme.Messaging
 
 | Project | Installed | Updated to | Status |
 |:--------|:----------|:-----------|:-------|
 | Bar/Bar.csproj | 1.5.0 | 2.0.0 | ⚠️ Still deprecated after update |
 | Foo/Foo.csproj | 1.0.0 | 2.0.0 | ⚠️ Deprecated after update |
 
-#### Why version 2.0.0 is deprecated
+#### 2.0.0
 
 > Deprecated.
 
@@ -64,7 +56,7 @@ Alternate Package: Not.Deprecated
 
 Version range: (, )
 
-#### Why version 1.5.0 is deprecated
+#### 1.5.0
 
 > Deprecated.
 

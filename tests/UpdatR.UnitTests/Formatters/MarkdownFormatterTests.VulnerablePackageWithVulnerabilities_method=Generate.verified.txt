@@ -1,11 +1,8 @@
 ﻿# 📦 Update no packages
 
-## Package vulnerabilities
+## Vulnerable packages
 
-### Vulnerable Package
-
-NuGet ID: `Vulnerable.Package`
-
+### Vulnerable.Package
 Version 1.2.3 with severity 1: https://google.com/
 Version 1.2.3 with severity 2: https://google.com/foo
 

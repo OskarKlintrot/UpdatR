@@ -51,7 +51,7 @@ public static class MarkdownFormatter
 
         if (summary.VulnerablePackages.Any())
         {
-            sb.AppendLine("## Package vulnerabilities");
+            sb.AppendLine("## Vulnerable packages");
             sb.AppendLine();
             OutcomeCounts(sb, summary.VulnerablePackages.SelectMany(x => x.Outcomes), true);
             VulnerablePackages(sb, summary.VulnerablePackages);
@@ -60,7 +60,7 @@ public static class MarkdownFormatter
 
         if (summary.DeprecatedPackages.Any())
         {
-            sb.AppendLine("## Package deprecation notices");
+            sb.AppendLine("## Deprecated packages");
             sb.AppendLine();
             OutcomeCounts(sb, summary.DeprecatedPackages.SelectMany(x => x.Outcomes), false);
             DeprecatedPackages(sb, summary.DeprecatedPackages);
@@ -279,17 +279,6 @@ public static class MarkdownFormatter
         }
     }
 
-    private static void FindingPackageHeading(StringBuilder sb, string packageId)
-    {
-        var heading = packageId.Replace('.', ' ');
-        sb.Append("### ").AppendLine(heading).AppendLine();
-
-        if (heading != packageId)
-        {
-            sb.Append("NuGet ID: `").Append(packageId).AppendLine("`").AppendLine();
-        }
-    }
-
     private static void DeprecatedPackages(
         StringBuilder sb,
         IEnumerable<DeprecatedPackage> deprecatedPackages
@@ -299,18 +288,16 @@ public static class MarkdownFormatter
         {
             var (packageId, versions) = package;
 
-            FindingPackageHeading(sb, packageId);
+            sb.Append("### ").AppendLine(packageId);
 
             if (package.Outcomes.Any())
             {
+                sb.AppendLine();
                 Outcomes(sb, package.Outcomes, vulnerable: false);
 
                 foreach (var ((version, metadata), _) in versions)
                 {
-                    sb.Append("#### Why version ")
-                        .Append(version)
-                        .AppendLine(" is deprecated")
-                        .AppendLine();
+                    sb.Append("#### ").Append(version).AppendLine().AppendLine();
                     DeprecationMetadata(sb, metadata);
                 }
 
@@ -353,12 +340,13 @@ public static class MarkdownFormatter
     {
         foreach (var package in vulnerablePackages)
         {
-            FindingPackageHeading(sb, package.PackageId);
+            sb.Append("### ").AppendLine(package.PackageId);
 
             if (package.Outcomes.Any())
             {
+                sb.AppendLine();
                 Outcomes(sb, package.Outcomes, vulnerable: true);
-                sb.AppendLine("Security advisories by version:").AppendLine();
+                sb.AppendLine("Advisories:").AppendLine();
 
                 foreach (var ((version, vulnerabilities), _) in package.Versions)
                 {

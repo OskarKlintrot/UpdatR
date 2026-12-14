@@ -1,3 +1,2 @@
 ﻿- breaking: JSON output (`schemaVersion`) is now 2 to identify the new `outcomes` fields on deprecated and vulnerable packages.
-- Markdown and HTML reports show per-project update outcomes for vulnerabilities and deprecations, with readable headings and the original NuGet IDs.
 - bug: Packages that were not updated are no longer listed twice for the same project.
