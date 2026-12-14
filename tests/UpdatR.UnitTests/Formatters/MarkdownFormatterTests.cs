@@ -431,6 +431,44 @@ public class MarkdownFormatterTests
         return Verify(md).UseParameters(method);
     }
 
+    [Fact]
+    public void SummaryDeduplicatesIdenticalOutcomesForSameProjectAndReference()
+    {
+        // Arrange
+        var root = Path.GetTempPath();
+        var advisory = new PackageVulnerabilityMetadata(new Uri("https://google.com"), 2);
+        var project = new ProjectBuilder(root)
+            .WithVulnerablePackage("Acme.Http.Client", "1.0.0", advisory)
+            .WithVulnerabilityOutcome(
+                "Acme.Http.Client",
+                "1.0.0",
+                "2.0.0",
+                FindingStatus.FixedByUpdate
+            )
+            .WithVulnerabilityOutcome(
+                "Acme.Http.Client",
+                "1.0.0",
+                "2.0.0",
+                FindingStatus.FixedByUpdate
+            )
+            .WithVulnerabilityOutcome(
+                "Acme.Http.Client",
+                "1.1.0",
+                "2.0.0",
+                FindingStatus.FixedByUpdate
+            )
+            .Build();
+
+        // Act
+        var summary = Summary.Create(new ResultBuilder(root).WithProject(project).Build());
+
+        // Assert
+        var outcomes = Assert.Single(summary.VulnerablePackages).Outcomes.ToArray();
+        Assert.Equal(2, outcomes.Length);
+        Assert.Contains(outcomes, outcome => outcome.Installed == NuGetVersion.Parse("1.0.0"));
+        Assert.Contains(outcomes, outcome => outcome.Installed == NuGetVersion.Parse("1.1.0"));
+    }
+
     [Theory]
     [MemberData(nameof(GetMethods))]
     public Task KitchenSink(string method)
